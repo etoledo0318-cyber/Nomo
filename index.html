@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nomo · Finanzas Personales</title>
+
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div id="toast-wrap"></div>
+
+<!-- ══ LOGIN ══ -->
+<div id="scr-login" class="screen active">
+  <div class="lo-orb lo-o1"></div>
+  <div class="lo-orb lo-o2"></div>
+  <div class="lo-orb lo-o3"></div>
+  <div class="login-card">
+    <div class="lc-left">
+      <div class="lc-brand" style="flex-direction:column;align-items:center;gap:0">
+        <div id="lo-logo-wrap" style="width:80px;height:80px;border-radius:18px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:16px">
+          <img id="lo-logo-img" src="" alt="logo" style="display:none;width:100%;height:100%;object-fit:contain;border-radius:16px">
+          <span id="lo-logo-emoji" style="font-size:36px">💰</span>
+        </div>
+        <div class="lc-brand-txt" style="text-align:center;margin-top:4px">
+          <div style="font-size:20px;font-weight:800;color:#fff;font-family:'Outfit',sans-serif;letter-spacing:-0.5px" id="lo-app-name">Nomo</div>
+          <span style="font-size:11px;opacity:.45;letter-spacing:1px;text-transform:uppercase;color:#fff">Gestión Financiera Personal</span>
+        </div>
+      </div>
+      <div class="lc-hero">
+        <h2>Control total de<br>tus <em>finanzas</em><br>personales</h2>
+        <p>Gestiona ingresos fijos y variables, gastos recurrentes, metas de ahorro y proyecciones. 100% local y seguro.</p>
+      </div>
+      <div class="lc-chips">
+        <div class="lc-chip">📊 Dashboard inteligente</div>
+        <div class="lc-chip">🎯 Metas de ahorro</div>
+        <div class="lc-chip">💰 Dinero disponible</div>
+        <div class="lc-chip">📋 Historial completo</div>
+      </div>
+    </div>
+    <div class="lc-right">
+      <h3>Acceso al sistema</h3>
+      <p>Ingresa tus credenciales para continuar</p>
+      <div id="login-err" class="login-err">🔒 <span>Usuario o contraseña incorrectos</span></div>
+      <div class="fg">
+        <label>Usuario</label>
+        <input id="li-u" type="text" placeholder="usuario" autocomplete="username">
+      </div>
+      <div class="fg">
+        <label>Contraseña</label>
+        <input id="li-p" type="password" placeholder="••••••••" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-login" onclick="doLogin()">Ingresar →</button>
+      <p style="text-align:center;color:var(--g6);font-size:12px;margin-top:16px">
+        Credenciales por defecto: <b>admin</b> / <b>1234</b>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="scr-app" class="screen">
+  <div class="topbar">
+    <button class="sb-toggle" id="sb-toggle" onclick="toggleSidebar()" title="Menú">☰</button>
+    <div class="tb-brand">
+      <div class="tb-logo" id="tb-logo-wrap" style="background:none;border:none;padding:0;overflow:hidden;width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+        <img id="tb-logo-img" src="" alt="logo" style="display:none;width:100%;height:100%;object-fit:contain;border-radius:8px">
+        <span id="tb-logo-emoji" style="font-size:20px">💰</span>
+      </div>
+      <span class="tb-title">Nomo</span>
+    </div>
+    <div class="tb-sep"></div>
+    <span class="tb-period" id="tb-period">Cargando...</span>
+    <div class="tb-spacer"></div>
+
+    <div class="tb-av" id="tb-av" onclick="goTab('config',document.querySelector('[onclick*=config]'))" style="cursor:pointer;overflow:hidden"><span id="tb-av-initials">A</span></div>
+  </div>
+
+  <div class="sidebar-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+  <div class="app-body">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-lbl">Principal</div>
+        <button class="nav-item active" onclick="goTab('dashboard',this)">
+          <span class="ni">📊</span><span>Dashboard</span>
+        </button>
+
+      </div>
+      <div class="sb-section">
+        <div class="sb-lbl">Planificación</div>
+        <button class="nav-item" onclick="goTab('metas',this)">
+          <span class="ni">🎯</span><span>Metas de Ahorro</span>
+        </button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-lbl">Registros</div>
+        <button class="nav-item" onclick="goTab('historial',this)">
+          <span class="ni">📋</span><span>Gestión de Recursos</span>
+        </button>
+        <button class="nav-item" onclick="goTab('historico',this)">
+          <span class="ni">📜</span><span>Histórico</span>
+        </button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-lbl">Configuración</div>
+        <button class="nav-item" onclick="goTab('config',this)">
+          <span class="ni">⚙️</span><span>Configuración</span>
+        </button>
+
+      </div>
+      <div class="sb-footer">
+        <div class="sf-user">
+          <div class="sf-av" id="sf-av" onclick="goTab('config',document.querySelector('[onclick*=config]'))" style="cursor:pointer;overflow:hidden"><span id="sf-av-initials">A</span></div>
+          <div class="sf-info">
+            <div class="nm" id="sf-name">Admin</div>
+            <div class="rl">Finanzas Personales</div>
+          </div>
+          <button class="sf-out" onclick="doLogout()" title="Cerrar sesión">⏏</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+
+      <!-- ▸ DASHBOARD ▸ -->
+      <div id="tab-dashboard" class="tab-panel active">
+        <div class="ph-row ph">
+          <div><h2>📊 Dashboard</h2><p id="dash-sub">Resumen financiero del mes</p></div>
+          <button class="btn btn-s btn-sm" onclick="goTab('historial',document.querySelector('[onclick*=historial]'))">+ Gasto rápido</button>
+        </div>
+        <div id="dash-alerts"></div>
+        <div id="periodo-banner" style="margin-bottom:12px"></div>
+        <div class="kpi-grid">
+          <div class="kpi blue">
+            <div class="kpi-ico">💵</div>
+            <div class="kpi-lbl" id="lbl-income">Recibido</div>
+            <div class="kpi-val" id="kpi-income"><sup>$</sup>0</div>
+            <div class="kpi-sub" id="kpi-income-sub">Fijo + Variables</div>
+          </div>
+          <div class="kpi red">
+            <div class="kpi-ico">💸</div>
+            <div class="kpi-lbl" id="lbl-gastos">Pagado</div>
+            <div class="kpi-val" id="kpi-gastos"><sup>$</sup>0</div>
+            <div class="kpi-sub" id="kpi-gastos-sub">Fijos + Variables</div>
+          </div>
+          <div class="kpi green">
+            <div class="kpi-ico">🏦</div>
+            <div class="kpi-lbl">Ahorro / Metas</div>
+            <div class="kpi-val" id="kpi-ahorro"><sup>$</sup>0</div>
+            <div class="kpi-sub" id="kpi-ahorro-pct">— del ingreso</div>
+          </div>
+          <div class="kpi amber">
+            <div class="kpi-ico">⚖️</div>
+            <div class="kpi-lbl" id="lbl-balance">Disponible</div>
+            <div class="kpi-val" id="kpi-balance"><sup>$</sup>0</div>
+            <div class="kpi-sub" id="kpi-balance-sub">Ingreso − Fijos − Variables − Ahorro</div>
+          </div>
+        </div>
+        <div class="cg full">
+          <div class="card">
+            <div class="ch">
+              <span class="ct">📅 Tendencia de Ingresos y Gastos</span>
+              <select id="trend-range" class="range-sel" onchange="buildTrendChart()">
+                <option value="3">Últimos 3 meses</option>
+                <option value="6" selected>Últimos 6 meses</option>
+                <option value="12">Últimos 12 meses</option>
+                <option value="24">Últimos 24 meses</option>
+              </select>
+            </div>
+            <div class="cb"><div class="chart-wrap" style="height:300px"><canvas id="ch-trend"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ METAS ▸ -->
+      <div id="tab-metas" class="tab-panel">
+        <div class="ph-row ph">
+          <div><h2>🎯 Metas de Ahorro</h2><p>Planifica objetivos financieros. El ahorro mensual se descuenta del dinero disponible.</p></div>
+          <button class="btn btn-p btn-sm" onclick="openModal('m-goal')">＋ Nueva Meta</button>
+        </div>
+        <div id="goals-container" class="goals-grid"></div>
+      </div>
+
+      <!-- ▸ HISTORIAL / GESTIÓN ▸ -->
+      <div id="tab-historial" class="tab-panel">
+        <div class="ph-row ph">
+          <div><h2>🗂️ Gestión de Registros</h2><p>Administra todos tus ingresos y gastos</p></div>
+          <input type="month" class="inp" style="width:auto;min-width:150px" id="hist-month" onchange="renderHistorial()">
+        </div>
+
+        <!-- ── QUICK ADD ── -->
+        <div class="qa-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.5px;text-transform:uppercase">⚡ Nuevo</span>
+              <button class="qa-type-btn active-gasto" id="qh-btn-gvar" onclick="setQHMode('gvar')">💸 Gasto Var</button>
+              <button class="qa-type-btn" id="qh-btn-gfijo" onclick="setQHMode('gfijo')">📌 Gasto Fijo</button>
+              <button class="qa-type-btn" id="qh-btn-itpl" onclick="setQHMode('itpl')">📝 Plantilla Ing. Var</button>
+              <button class="qa-type-btn" id="qh-btn-ivar" onclick="setQHMode('ivar')">📥 Ingreso Var (directo)</button>
+              <button class="qa-type-btn" id="qh-btn-ifijo" onclick="setQHMode('ifijo')">💼 Ingreso Fijo</button>
+            </div>
+            <button class="qa-cancel-btn" onclick="clearQHPanel()">↺ Limpiar</button>
+          </div>
+
+          <!-- Gasto/Ingreso Variable (txn) -->
+          <div id="qh-fields-txn" class="qa-panel-row">
+            <div class="qa-field" style="max-width:140px">
+              <span class="qa-label">Fecha</span>
+              <input type="date" class="qa-inp" id="qh-date">
+            </div>
+            <div class="qa-field" style="flex:2;min-width:150px">
+              <span class="qa-label">Descripción</span>
+              <input type="text" class="qa-inp" id="qh-desc" placeholder="Ej: Supermercado..." onkeydown="if(event.key==='Enter')document.getElementById('qh-amount').focus()">
+            </div>
+            <div class="qa-field" style="flex:1.2;min-width:130px">
+              <span class="qa-label">Categoría</span>
+              <select class="qa-inp" id="qh-cat">
+                <option value="🛒 Alimentación">🛒 Alimentación</option>
+                <option value="🚗 Transporte">🚗 Transporte</option>
+                <option value="🏥 Salud">🏥 Salud</option>
+                <option value="🎬 Entretenimiento">🎬 Entretenimiento</option>
+                <option value="👕 Ropa">👕 Ropa</option>
+                <option value="📚 Educación">📚 Educación</option>
+                <option value="🍽️ Restaurantes">🍽️ Restaurantes</option>
+                <option value="✈️ Viajes">✈️ Viajes</option>
+                <option value="💊 Farmacia">💊 Farmacia</option>
+                <option value="🔧 Mantenimiento">🔧 Mantenimiento</option>
+                <option value="🎁 Regalos">🎁 Regalos</option>
+                <option value="📱 Tecnología">📱 Tecnología</option>
+                <option value="🏋️ Deporte/Gym">🏋️ Deporte/Gym</option>
+                <option value="💼 Trabajo/Negocio">💼 Trabajo/Negocio</option>
+                <option value="🐾 Mascotas">🐾 Mascotas</option>
+                <option value="💵 Ingreso extra">💵 Ingreso extra</option>
+                <option value="❓ Otros">❓ Otros</option>
+              </select>
+            </div>
+            <div class="qa-field" style="max-width:120px">
+              <span class="qa-label">Monto ($)</span>
+              <input type="number" class="qa-inp" id="qh-amount" placeholder="0.00" step="0.01" onkeydown="if(event.key==='Enter')saveQHRecord()">
+            </div>
+            <div style="padding-top:16px;flex-shrink:0">
+              <button class="qa-save-btn" onclick="saveQHRecord()">✓ Guardar</button>
+            </div>
+          </div>
+
+          <!-- Gasto Fijo -->
+          <div id="qh-fields-gfijo" class="qa-panel-row" style="display:none">
+            <div class="qa-field" style="flex:2;min-width:160px">
+              <span class="qa-label">Concepto</span>
+              <input type="text" class="qa-inp" id="qh-fname" placeholder="Ej: Renta, Internet...">
+            </div>
+            <div class="qa-field" style="flex:1.2;min-width:130px">
+              <span class="qa-label">Categoría</span>
+              <select class="qa-inp" id="qh-fcat">
+                <option value="🏠 Vivienda">🏠 Vivienda</option>
+                <option value="⚡ Servicios">⚡ Servicios</option>
+                <option value="🛡️ Seguros">🛡️ Seguros</option>
+                <option value="📺 Suscripciones">📺 Suscripciones</option>
+                <option value="💳 Créditos/Deudas">💳 Créditos/Deudas</option>
+                <option value="📚 Educación">📚 Educación</option>
+                <option value="🚗 Transporte fijo">🚗 Transporte fijo</option>
+                <option value="❓ Otros fijos">❓ Otros fijos</option>
+              </select>
+            </div>
+            <div class="qa-field" style="max-width:120px">
+              <span class="qa-label">Frecuencia</span>
+              <select class="qa-inp" id="qh-ffreq">
+                <option value="mensual">Mensual</option>
+                <option value="quincenal">Quincenal</option>
+                <option value="semanal">Semanal</option>
+              </select>
+            </div>
+            <div class="qa-field" style="max-width:80px">
+              <span class="qa-label">Día pago</span>
+              <input type="number" class="qa-inp" id="qh-fday" min="1" max="31" placeholder="1">
+            </div>
+            <div class="qa-field" style="max-width:120px">
+              <span class="qa-label">Monto/periodo ($)</span>
+              <input type="number" class="qa-inp" id="qh-famount" placeholder="0.00" step="0.01" onkeydown="if(event.key==='Enter')saveQHRecord()">
+            </div>
+            <div style="padding-top:16px;flex-shrink:0">
+              <button class="qa-save-btn" onclick="saveQHRecord()">✓ Agregar</button>
+            </div>
+          </div>
+
+          <!-- Plantilla Ingreso Variable (recurrente) -->
+          <div id="qh-fields-itpl" class="qa-panel-row" style="display:none">
+            <div class="qa-field" style="flex:2;min-width:160px">
+              <span class="qa-label">Nombre de la plantilla</span>
+              <input type="text" class="qa-inp" id="qh-tpl-name" placeholder="Ej: Freelance, Comisiones, Propinas..." onkeydown="if(event.key==='Enter')document.getElementById('qh-tpl-amount').focus()">
+            </div>
+            <div class="qa-field" style="flex:1.2;min-width:130px">
+              <span class="qa-label">Categoría</span>
+              <select class="qa-inp" id="qh-tpl-cat">
+                <option value="💵 Ingreso extra">💵 Ingreso extra</option>
+                <option value="💼 Trabajo/Negocio">💼 Trabajo/Negocio</option>
+                <option value="🎁 Regalos">🎁 Regalos</option>
+                <option value="❓ Otros">❓ Otros</option>
+              </select>
+            </div>
+            <div class="qa-field" style="max-width:140px">
+              <span class="qa-label">Monto sugerido ($)</span>
+              <input type="number" class="qa-inp" id="qh-tpl-amount" placeholder="0.00 (opcional)" step="0.01" onkeydown="if(event.key==='Enter')saveIncomeTemplate()">
+            </div>
+            <div style="padding-top:16px;flex-shrink:0">
+              <button class="qa-save-btn" onclick="saveIncomeTemplate()">✓ Crear plantilla</button>
+            </div>
+          </div>
+
+          <!-- Ingreso Fijo -->
+          <div id="qh-fields-ifijo" class="qa-panel-row" style="display:none">
+            <div class="qa-field" style="flex:1;min-width:130px">
+              <span class="qa-label">Frecuencia de cobro</span>
+              <select class="qa-inp" id="qh-ifreq">
+                <option value="mensual">Mensual</option>
+                <option value="quincenal">Quincenal (2x mes)</option>
+                <option value="semanal">Semanal (4x mes)</option>
+              </select>
+            </div>
+            <div class="qa-field" style="max-width:100px">
+              <span class="qa-label">Día de cobro</span>
+              <input type="number" class="qa-inp" id="qh-ipayday" min="1" max="31" placeholder="1">
+            </div>
+            <div class="qa-field" style="max-width:140px">
+              <span class="qa-label">Monto por periodo ($)</span>
+              <input type="number" class="qa-inp" id="qh-iamount" placeholder="0.00" step="0.01" onkeydown="if(event.key==='Enter')saveQHRecord()">
+            </div>
+            <div style="padding-top:16px;flex-shrink:0">
+              <button class="qa-save-btn" onclick="saveQHRecord()">✓ Guardar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 4 SECCIONES ── -->
+        <div class="cg">
+          <!-- Ingreso Fijo -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--green)">💼 Ingreso Fijo</span>
+              <span class="badge b-green" id="hist-inc-fijo-total">$0</span>
+            </div>
+            <div class="cb"><div id="hist-inc-fijo"></div></div>
+          </div>
+          <!-- Ingresos Variables -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--blue)">📥 Ingresos Variables</span>
+              <span class="badge b-blue" id="hist-inc-var-total">$0</span>
+            </div>
+            <div class="cb tbl-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th></th></tr></thead>
+                <tbody id="hist-inc-var"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="cg">
+          <!-- Gastos Fijos -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--amber)">📌 Gastos Fijos</span>
+              <span class="badge b-amber" id="hist-gasto-fijo-total">$0</span>
+            </div>
+            <div class="cb tbl-wrap">
+              <table>
+                <thead><tr><th>Concepto</th><th>Categoría</th><th>Frecuencia</th><th>Equiv/Mes</th><th></th></tr></thead>
+                <tbody id="hist-gasto-fijo"></tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Gastos Variables -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--red)">💸 Gastos Variables</span>
+              <span class="badge b-red" id="hist-gasto-var-total">$0</span>
+            </div>
+            <div class="cb tbl-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th></th></tr></thead>
+                <tbody id="hist-gasto-var"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="card">
+          <div class="ch"><span class="ct">📊 Resumen del Mes</span></div>
+          <div class="cb">
+            <div class="fr3" id="hist-summary" style="text-align:center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ HISTÓRICO (solo consulta) ▸ -->
+      <div id="tab-historico" class="tab-panel">
+        <div class="ph-row ph">
+          <div><h2>📜 Histórico</h2><p>Consulta los registros efectivos (confirmados, no pausados, incluidos) de cualquier mes</p></div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-s btn-sm" onclick="hcoNavMonth(-1)" title="Mes anterior">‹</button>
+            <select class="inp" id="hco-month-sel" style="width:auto;min-width:120px" onchange="hcoOnSelectChange()">
+              <option value="01">Enero</option>
+              <option value="02">Febrero</option>
+              <option value="03">Marzo</option>
+              <option value="04">Abril</option>
+              <option value="05">Mayo</option>
+              <option value="06">Junio</option>
+              <option value="07">Julio</option>
+              <option value="08">Agosto</option>
+              <option value="09">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+            <select class="inp" id="hco-year-sel" style="width:auto;min-width:90px" onchange="hcoOnSelectChange()"></select>
+            <button class="btn btn-s btn-sm" onclick="hcoNavMonth(1)" title="Mes siguiente">›</button>
+            <button class="btn btn-p btn-sm" onclick="hcoGoToday()" title="Mes actual">Hoy</button>
+            <input type="hidden" id="hco-month">
+          </div>
+        </div>
+
+        <!-- KPIs del mes seleccionado -->
+        <div class="kpi-grid">
+          <div class="kpi blue">
+            <div class="kpi-lbl">Ingresos confirmados</div>
+            <div class="kpi-val" id="hco-kpi-income">$0</div>
+            <div class="kpi-sub" id="hco-kpi-income-sub">—</div>
+            <div class="kpi-ico">📥</div>
+          </div>
+          <div class="kpi amber">
+            <div class="kpi-lbl">Gastos fijos</div>
+            <div class="kpi-val" id="hco-kpi-fijos">$0</div>
+            <div class="kpi-sub" id="hco-kpi-fijos-sub">—</div>
+            <div class="kpi-ico">📌</div>
+          </div>
+          <div class="kpi red">
+            <div class="kpi-lbl">Gastos variables</div>
+            <div class="kpi-val" id="hco-kpi-gvar">$0</div>
+            <div class="kpi-sub" id="hco-kpi-gvar-sub">—</div>
+            <div class="kpi-ico">💸</div>
+          </div>
+          <div class="kpi green">
+            <div class="kpi-lbl">Balance del mes</div>
+            <div class="kpi-val" id="hco-kpi-balance">$0</div>
+            <div class="kpi-sub" id="hco-kpi-balance-sub">—</div>
+            <div class="kpi-ico">⚖️</div>
+          </div>
+        </div>
+
+        <div class="cg">
+          <!-- Ingreso Fijo -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--green)">💼 Ingreso Fijo · Períodos confirmados</span>
+              <span class="badge b-green" id="hco-inc-fijo-total">$0</span>
+            </div>
+            <div class="cb"><div id="hco-inc-fijo"></div></div>
+          </div>
+          <!-- Ingresos Variables -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--blue)">📥 Ingresos Variables · Confirmados</span>
+              <span class="badge b-blue" id="hco-inc-var-total">$0</span>
+            </div>
+            <div class="cb tbl-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th></tr></thead>
+                <tbody id="hco-inc-var"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="cg">
+          <!-- Gastos Fijos -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--amber)">📌 Gastos Fijos · Efectivos del mes</span>
+              <span class="badge b-amber" id="hco-gasto-fijo-total">$0</span>
+            </div>
+            <div class="cb tbl-wrap">
+              <table>
+                <thead><tr><th>Concepto</th><th>Categoría</th><th>Frecuencia</th><th>Monto</th></tr></thead>
+                <tbody id="hco-gasto-fijo"></tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Gastos Variables -->
+          <div class="card">
+            <div class="ch">
+              <span class="ct" style="color:var(--red)">💸 Gastos Variables · Incluidos en el mes</span>
+              <span class="badge b-red" id="hco-gasto-var-total">$0</span>
+            </div>
+            <div class="cb tbl-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th></tr></thead>
+                <tbody id="hco-gasto-var"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica de gastos por categoría + Desglose -->
+        <div class="cg">
+          <div class="card">
+            <div class="ch"><span class="ct">📊 Gastos por categoría</span></div>
+            <div class="cb"><div class="chart-wrap" style="height:260px"><canvas id="hco-cats"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="ct">📋 Detalle del balance</span></div>
+            <div class="cb">
+              <div id="hco-breakdown"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pendientes (lo que NO contó) -->
+        <div class="card">
+          <div class="ch"><span class="ct" style="color:var(--g5)">⏳ No contabilizado en este mes</span></div>
+          <div class="cb">
+            <div id="hco-pending"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ CONFIG ▸ -->
+      <div id="tab-config" class="tab-panel">
+        <div class="ph"><h2>⚙️ Configuración</h2><p>Ajustes de cuenta y preferencias</p></div>
+        <div class="cg">
+          <div class="card">
+            <div class="ch"><span class="ct">👤 Perfil</span></div>
+            <div class="cb">
+              <!-- Foto de perfil -->
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
+                <div style="position:relative;flex-shrink:0">
+                  <div id="cfg-photo-preview" style="width:72px;height:72px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--navy3),var(--blue));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;font-family:'Outfit',sans-serif;border:3px solid var(--g8);cursor:pointer" onclick="document.getElementById('cfg-photo-input').click()" title="Cambiar foto">
+                    <span id="cfg-photo-initials">A</span>
+                  </div>
+                  <button style="position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--blue);border:2px solid #fff;color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="document.getElementById('cfg-photo-input').click()" title="Cambiar foto">✎</button>
+                </div>
+                <div>
+                  <div style="font-size:14px;font-weight:600;color:var(--g1)" id="cfg-preview-name">Usuario</div>
+                  <div style="font-size:12px;color:var(--g5);margin-top:2px">Toca la foto para cambiarla</div>
+                  <button class="btn btn-d btn-xs" style="margin-top:8px" onclick="removePhoto()">Quitar foto</button>
+                </div>
+                <input type="file" id="cfg-photo-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+              </div>
+              <div class="fg2"><label class="flbl">Nombre de usuario</label><input class="inp" id="cfg-name" placeholder="Tu nombre" oninput="document.getElementById('cfg-preview-name').textContent=this.value||'Usuario'"></div>
+              <div class="fg2"><label class="flbl">Contraseña actual</label><input class="inp" type="password" id="cfg-old-p" placeholder="••••••••"></div>
+              <div class="fr">
+                <div class="fg2"><label class="flbl">Nueva contraseña</label><input class="inp" type="password" id="cfg-new-p" placeholder="••••••••"></div>
+                <div class="fg2"><label class="flbl">Confirmar contraseña</label><input class="inp" type="password" id="cfg-new-p2" placeholder="••••••••"></div>
+              </div>
+              <button class="btn btn-p btn-sm" onclick="saveConfig()">Guardar cambios</button>
+            </div>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <div class="ch"><span class="ct">🖼️ Logo de la Aplicación</span></div>
+            <div class="cb">
+              <p style="font-size:13px;color:var(--g5);margin-bottom:14px">El logo aparece en la pantalla de login y en la barra superior. Sube tu propia imagen PNG/JPG/SVG.</p>
+              <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+                <div id="cfg-logo-preview" style="width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,var(--navy2),var(--blue));display:flex;align-items:center;justify-content:center;font-size:32px;border:2px solid var(--g8);overflow:hidden;flex-shrink:0;cursor:pointer" onclick="document.getElementById('cfg-logo-input').click()" title="Clic para cambiar logo">
+                  <span id="cfg-logo-emoji">💰</span>
+                </div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:var(--g1);margin-bottom:8px">Logo personalizado</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-p btn-sm" onclick="document.getElementById('cfg-logo-input').click()">📁 Subir logo</button>
+                    <button class="btn btn-d btn-sm" onclick="removeLogo()">Quitar logo</button>
+                  </div>
+                  <div style="font-size:11px;color:var(--g5);margin-top:6px">Recomendado: imagen cuadrada 64×64px o mayor</div>
+                </div>
+                <input type="file" id="cfg-logo-input" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="ct">🗂️ Datos y Almacenamiento</span></div>
+            <div class="cb">
+              <p style="font-size:13px;color:var(--g5);margin-bottom:14px">Exporta e importa tus datos financieros. Define la carpeta donde se guardarán tus respaldos.</p>
+              <div class="fg2" style="margin-bottom:16px">
+                <label class="flbl">Carpeta de respaldos (ruta)</label>
+                <div style="display:flex;gap:8px">
+                  <input class="inp" id="cfg-data-path" placeholder="Ej: C:\Nomo\datos   o   /home/usuario/nomo" style="flex:1" onkeydown="if(event.key==='Enter') saveDataPath()">
+                  <button class="btn btn-s btn-sm" onclick="chooseDirectory()" title="Explorar carpeta (solo app de escritorio)">📂</button>
+                  <button class="btn btn-p btn-sm" onclick="saveDataPath()">Guardar</button>
+                </div>
+                <div style="font-size:11px;color:var(--g5);margin-top:5px" id="cfg-data-path-info">Los archivos JSON se guardarán en esta carpeta al exportar.</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <button class="btn btn-p btn-sm" onclick="exportData()">📥 Exportar datos (JSON)</button>
+                <button class="btn btn-s btn-sm" onclick="document.getElementById('import-file').click()">📤 Importar datos (JSON)</button>
+                <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="ct" style="color:var(--red)">⚠️ Zona de Peligro</span></div>
+            <div class="cb">
+              <p style="font-size:13px;color:var(--g5);margin-bottom:14px">Para limpiar todos los datos debes confirmar con tu contraseña de acceso.</p>
+              <button class="btn btn-d btn-sm" onclick="clearAllDataWithPass()">🗑️ Limpiar TODOS los datos</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </div><!-- /main-content -->
+  </div><!-- /app-body -->
+
+
+</div><!-- /scr-app -->
+
+<!-- ════ MODAL: Transacción ════ -->
+<div class="overlay" id="m-txn">
+  <div class="modal">
+    <div class="mh">
+      <h3 id="m-txn-title">💸 Nueva Transacción</h3>
+      <button class="mc" onclick="closeModal('m-txn')">✕</button>
+    </div>
+    <div class="mb">
+      <input type="hidden" id="txn-edit-id">
+      <div class="fg2">
+        <label class="flbl">Tipo</label>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" id="txn-type-gasto" onclick="setTxnType('gasto')" style="flex:1">💸 Gasto</button>
+          <button class="btn btn-sm" id="txn-type-ingreso" onclick="setTxnType('ingreso')" style="flex:1">💵 Ingreso extra</button>
+        </div>
+        <input type="hidden" id="txn-type" value="gasto">
+      </div>
+      <div class="fr">
+        <div class="fg2"><label class="flbl">Fecha</label><input type="date" class="inp" id="txn-date"></div>
+        <div class="fg2"><label class="flbl">Monto ($)</label><input type="number" class="inp" id="txn-amount" placeholder="0.00" step="0.01"></div>
+      </div>
+      <div class="fg2"><label class="flbl">Descripción</label><input class="inp" id="txn-desc" placeholder="Ej: Supermercado Walmart"></div>
+      <div class="fg2">
+        <label class="flbl">Categoría</label>
+        <div class="emoji-wrap">
+          <select class="inp" id="txn-cat">
+            <option value="🛒 Alimentación">🛒 Alimentación</option>
+            <option value="🚗 Transporte">🚗 Transporte</option>
+            <option value="🏥 Salud">🏥 Salud</option>
+            <option value="🎬 Entretenimiento">🎬 Entretenimiento</option>
+            <option value="👕 Ropa">👕 Ropa</option>
+            <option value="📚 Educación">📚 Educación</option>
+            <option value="🍽️ Restaurantes">🍽️ Restaurantes</option>
+            <option value="✈️ Viajes">✈️ Viajes</option>
+            <option value="💊 Farmacia">💊 Farmacia</option>
+            <option value="🔧 Mantenimiento">🔧 Mantenimiento</option>
+            <option value="🎁 Regalos">🎁 Regalos</option>
+            <option value="📱 Tecnología">📱 Tecnología</option>
+            <option value="🏋️ Deporte/Gym">🏋️ Deporte/Gym</option>
+            <option value="💼 Trabajo/Negocio">💼 Trabajo/Negocio</option>
+            <option value="🐾 Mascotas">🐾 Mascotas</option>
+            <option value="💵 Ingreso extra">💵 Ingreso extra</option>
+            <option value="❓ Otros">❓ Otros</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-s btn-sm" onclick="closeModal('m-txn')">Cancelar</button>
+        <button class="btn btn-p btn-sm" onclick="saveTxn()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: Gasto Fijo ════ -->
+<div class="overlay" id="m-fixed">
+  <div class="modal" style="width:520px">
+    <div class="mh">
+      <h3>📌 Gasto Fijo Recurrente</h3>
+      <button class="mc" onclick="closeModal('m-fixed')">✕</button>
+    </div>
+    <div class="mb">
+      <input type="hidden" id="fix-edit-id">
+      <div class="fg2"><label class="flbl">Concepto</label><input class="inp" id="fix-name" placeholder="Ej: Renta del departamento"></div>
+      <div class="fr">
+        <div class="fg2">
+          <label class="flbl">Categoría</label>
+          <div class="emoji-wrap">
+            <select class="inp" id="fix-cat">
+              <option value="🏠 Vivienda">🏠 Vivienda</option>
+              <option value="⚡ Servicios">⚡ Servicios</option>
+              <option value="🛡️ Seguros">🛡️ Seguros</option>
+              <option value="📺 Suscripciones">📺 Suscripciones</option>
+              <option value="💳 Créditos/Deudas">💳 Créditos/Deudas</option>
+              <option value="📚 Educación">📚 Educación</option>
+              <option value="🚗 Transporte fijo">🚗 Transporte fijo</option>
+              <option value="❓ Otros fijos">❓ Otros fijos</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg2">
+          <label class="flbl">Estado</label>
+          <select class="inp" id="fix-active">
+            <option value="1">Activo</option>
+            <option value="0">Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr3">
+        <div class="fg2">
+          <label class="flbl">Frecuencia</label>
+          <select class="inp" id="fix-freq" onchange="toggleFixFreqDays()">
+            <option value="mensual">Mensual</option>
+            <option value="quincenal">Quincenal</option>
+            <option value="semanal">Semanal</option>
+            <option value="dias">Cada N días</option>
+          </select>
+        </div>
+        <div class="fg2" id="fix-freqdays-wrap" style="display:none">
+          <label class="flbl">Cada cuántos días</label>
+          <input type="number" class="inp" id="fix-freqdays" min="1" placeholder="30">
+        </div>
+        <div class="fg2">
+          <label class="flbl">Día de pago</label>
+          <input type="number" class="inp" id="fix-day" min="1" max="31" placeholder="1-31">
+        </div>
+        <div class="fg2">
+          <label class="flbl">Monto por periodo ($)</label>
+          <input type="number" class="inp" id="fix-amount" placeholder="0.00" step="0.01" oninput="updateFixEquiv()">
+        </div>
+      </div>
+      <div style="background:var(--g9);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--g5);margin-bottom:14px" id="fix-equiv-info">
+        Equivalente mensual: —
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-s btn-sm" onclick="closeModal('m-fixed')">Cancelar</button>
+        <button class="btn btn-p btn-sm" onclick="saveFixed()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: Meta ════ -->
+<div class="overlay" id="m-goal">
+  <div class="modal">
+    <div class="mh">
+      <h3>🎯 Meta de Ahorro</h3>
+      <button class="mc" onclick="closeModal('m-goal')">✕</button>
+    </div>
+    <div class="mb">
+      <input type="hidden" id="goal-edit-id">
+      <div class="fr">
+        <div class="fg2">
+          <label class="flbl">Nombre de la meta</label>
+          <input class="inp" id="goal-name" placeholder="Ej: Fondo de emergencia">
+        </div>
+        <div class="fg2">
+          <label class="flbl">Emoji / Ícono</label>
+          <div class="emoji-wrap">
+            <input class="inp" id="goal-emoji" placeholder="🏠" maxlength="4" style="width:70px">
+            <button class="emoji-btn" onclick="toggleEmojiPicker('ep-goal',this)" title="Seleccionar emoji">😀</button>
+          </div>
+          <div class="emoji-picker" id="ep-goal" style="display:none"></div>
+        </div>
+      </div>
+      <div class="fr">
+        <div class="fg2"><label class="flbl">Monto objetivo ($)</label><input type="number" class="inp" id="goal-target" placeholder="50000" step="100"></div>
+        <div class="fg2"><label class="flbl">Monto actual ($)</label><input type="number" class="inp" id="goal-current" placeholder="0" step="100"></div>
+      </div>
+      <div class="fr">
+        <div class="fg2"><label class="flbl">Fecha límite</label><input type="date" class="inp" id="goal-deadline"></div>
+        <div class="fg2">
+          <label class="flbl">Color</label>
+          <select class="inp" id="goal-color">
+            <option value="var(--blue)">Azul</option>
+            <option value="var(--green)">Verde</option>
+            <option value="var(--amber)">Naranja</option>
+            <option value="var(--red)">Rojo</option>
+            <option value="var(--purple)">Morado</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg2">
+        <label class="flbl">Ahorro mensual destinado ($) <span style="font-weight:400;color:var(--g5)">(se descuenta del dinero disponible)</span></label>
+        <input type="number" class="inp" id="goal-monthly" placeholder="0 — opcional" step="100" min="0">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-s btn-sm" onclick="closeModal('m-goal')">Cancelar</button>
+        <button class="btn btn-p btn-sm" onclick="saveGoal()">Guardar meta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: Abonar a Meta ════ -->
+<div class="overlay" id="m-abono">
+  <div class="modal" style="width:380px">
+    <div class="mh"><h3>💰 Abonar a Meta</h3><button class="mc" onclick="closeModal('m-abono')">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="abono-goal-id">
+      <p style="font-size:13px;color:var(--g5);margin-bottom:14px">Meta: <b id="abono-goal-name">—</b></p>
+      <div class="fg2"><label class="flbl">Monto a abonar ($)</label><input type="number" class="inp" id="abono-amount" placeholder="500" step="100"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-s btn-sm" onclick="closeModal('m-abono')">Cancelar</button>
+        <button class="btn btn-p btn-sm" onclick="saveAbono()">Abonar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- App Script -->
+<script src="js/app.js"></script>
+</body>
+</html>
